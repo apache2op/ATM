@@ -1,0 +1,16 @@
+# Maven build output
+target/
+
+# Packaged Windows app image (build artifact)
+dist/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Compiled class files
+*.class

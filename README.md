@@ -1,113 +1,266 @@
 # 💳 ATM Management System
 
-A full-featured **ATM Management System** built using **Java**, designed with strong **OOP principles**, secure authentication using **JWT**, and seamless **MySQL database integration** via JDBC. The project uses **Java Swing (JFrame)** to create a graphical user interface.
+A beginner-friendly **Java Swing + MySQL** ATM simulation with a realistic silver ATM kiosk UI. It was built to demonstrate **CRUD operations** and **OOP concepts** (Encapsulation, Abstraction, Inheritance, Polymorphism) using JDBC, `PreparedStatement`, BCrypt PIN hashing and database transactions.
 
-## 🚀 Features
+> ⚠️ **Educational demo only** — every screen shows a **DEMO SIMULATION** watermark. No real bank, cards, currency or customer data are involved.
 
-* 🔐 Secure Login & Signup System
-* 💰 Balance Enquiry
-* ➕ Deposit Money
-* ➖ Withdraw Money
-* ⚡ Fast Cash Functionality
-* 📄 Mini Statement
-* 🔁 Transaction History
-* 🔑 PIN Change
-* 🖥️ GUI built using **JFrame (Java Swing)**
+| Login screen | Main menu |
+|---|---|
+| ![Login screen](docs/screenshots/login-screen.png) | ![Main menu](docs/screenshots/menu-screen.png) |
+
+## 📖 About the Project
+
+The application simulates an ATM kiosk inside a single fixed-size window:
+
+- Silver brushed-metal body with a recessed black glass screen
+- 4 physical side buttons on each side of the screen (`F1–F8` shortcuts)
+- On-screen keypad below the screen: `0–9`, `*` (backspace), `#` (Enter), red **CANCEL**, yellow **CLEAR**, green **ENTER**
+- Right-side hardware: receipt slot, card reader, cash dispenser, contactless pad and blinking LED
+- **Normal resizable window**: native minimize / maximize-restore / close buttons, opens **maximized (full screen) by default**, drag window edges/corners to resize — the whole kiosk scales proportionally and stays interactive
+- **Date & time inside the screen** (top-right corner, updating every second)
+- **Animations with sound**: processing spinner/progress, screen fade transitions, animated success check mark, button click/key sounds, error buzz, success chime, **cash-dispensing animation** (banknotes emerging from the cash slot), **receipt printing animation** (receipt reveals top-to-bottom with printer chatter), deposit counting sound, live clock and blinking LED
+- Persistent **DEMO SIMULATION** watermark overlay, kiosk header alert and receipt footer
+
+### Features
+
+- 🔐 **Login** with 16-digit card number + 4-digit PIN (BCrypt-verified)
+- 🆕 **3-step Signup** (personal details → KYC details → account type/facilities) that saves once at the end and generates a unique card number + PIN
+- 💰 **Balance Enquiry**
+- ➕ **Deposit** money
+- ➖ **Withdraw** money (max Rs. 10,000 per transaction, insufficient-balance check)
+- ⚡ **Fast Cash** (Rs 100 / 500 / 1000 / 2000 / 5000 / 10000)
+- 📄 **Mini Statement** (latest 10 transactions on a paper receipt)
+- 🔑 **PIN Change**
+- 🗑️ **Close Account** (two-step: verify PIN → confirm permanent deletion; transactions cascade)
+- 🚪 **Exit / Logout** with thank-you screen and auto-return to Login
 
 ## 🛠️ Tech Stack
 
-* **Language:** Java (JDK 21)
-* **GUI Framework:** Java Swing (**JFrame**)
-* **Core Concepts:** OOP (Encapsulation, Inheritance, Abstraction, Polymorphism)
-* **Authentication:** JWT (JSON Web Token)
-* **Database:** MySQL
-* **Connectivity:** JDBC (MySQL Connector)
-* **Libraries Used:**
+| Layer | Technology |
+|---|---|
+| Language | Java 11+ |
+| GUI | Java Swing / Java2D custom painting |
+| Database | MySQL 8.0.46 (portable instance included locally) |
+| Connectivity | JDBC — `mysql-connector-j:8.0.33` |
+| Libraries | `jcalendar:1.4` (date picker), `jbcrypt:0.4` (PIN hashing) |
+| Build | Maven (compiler, surefire, shade) |
+| Tests | JUnit 5 (37 automated tests: 20 unit + 17 MySQL integration) |
+| Packaging | Fat JAR + single-file `ATM.exe` (jpackage + C# launcher) |
 
-  * `mysql-connector-java`
-  * `jcalendar`
+## 📁 Project Structure
 
-## 📁 Folder Structure
-
-```bash
+```text
 ATM/
-│
+├── ATM.exe                              # Single-file Windows exe (app + bundled Java runtime)
+├── README.md                            # This file
+├── MYSQL_GUIDE.md                       # Portable MySQL + SQL practice guide
+├── PROJECT_DOCUMENTATION.md             # Detailed architecture/design documentation
+├── TEST_CASES.md                        # Automated + manual test cases (85 manual cases)
+├── pom.xml                              # Maven build file
+├── packaging/
+│   ├── atm.ico                          # Windows app icon
+│   └── AtmLauncher.cs                   # Single-file self-extracting launcher source
+├── scripts/
+│   ├── start-mysql.cmd / .ps1           # Start portable MySQL
+│   ├── stop-mysql.cmd / .ps1            # Stop portable MySQL
+│   └── mysql-cli.cmd / .ps1             # Open SQL practice console
+├── docs/
+│   └── screenshots/                     # Login + menu screenshots
 ├── src/
-│   ├── icons/
-│   │   ├── a.png
-│   │   ├── atm.jpg
-│   │   └── logo.jpg
-│   │
-│   └── prog/
-│       ├── BalanceEnquiry.java
-│       ├── Conn.java
-│       ├── Deposit.java
-│       ├── FastCash.java
-│       ├── Login.java
-│       ├── MiniStatement.java
-│       ├── Pin.java
-│       ├── Signup.java
-│       ├── Signup2.java
-│       ├── Signup3.java
-│       ├── Transactions.java
-│       └── Withdrawl.java
-│
-└── Referenced Libraries/
-    ├── mysql-connector-java
-    └── jcalendar
+│   ├── main/java/prog/
+│   │   ├── Main.java                    # Entry point
+│   │   ├── model/                       # Account, BankTransaction, DepositTransaction, ...
+│   │   ├── dao/                         # AccountDao, TransactionDao (CRUD SQL)
+│   │   ├── service/                     # AtmService (business rules + transactions)
+│   │   ├── util/                        # DBConnection, DatabaseInitializer, BCrypt, validation
+│   │   └── ui/                          # AtmKiosk, screens, theme, animations
+│   ├── main/resources/
+│   │   ├── db.properties                # MySQL URL / user / password
+│   │   ├── schema.sql                   # Reference SQL schema
+│   │   └── icons/logo.jpg               # Kiosk logo/app icon
+│   └── test/java/prog/                  # JUnit tests
+└── LICENSE
 ```
 
-**Copy/paste the files accordingly to this folder structure**
+## 🚀 Run Locally — Quick Start (Windows, this machine)
 
-## 🧠 OOP Concepts Applied
+> **Portable MySQL is already installed** at `C:\Users\Admin\mysql-portable` (MySQL 8.0.46, `root` / `root`, port `3306`). MySQL runs as a normal background program (no Windows service/admin needed), so it must be started again after a PC restart.
 
-* **Encapsulation:** Protecting sensitive user data (PIN, account details)
-* **Abstraction:** Hiding internal logic (like DB operations)
-* **Inheritance:** Reusability across transaction-related classes
-* **Polymorphism:** Flexible method handling
+### Step 1 — Start MySQL
 
+Double-click **`scripts\start-mysql.cmd`**, or run from `D:\git\ATM`:
 
-## 🔗 Database Integration
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-mysql.ps1
+```
 
-* Uses **JDBC** to connect Java application with MySQL
-* Stores:
+Expected output:
 
-  * User account details
-  * Transaction history
-  * Authentication data
+```text
+Starting portable MySQL...
+MySQL is running.
+  Host: 127.0.0.1   Port: 3306   User: root   Password: root
+```
 
-📌 Configure your database credentials inside `Conn.java` before running.
+### Step 2 — Run the ATM app
 
+**Easiest:** double-click **`ATM.exe`** in the main folder (`D:\git\ATM\ATM.exe`).
 
-## 🔐 Authentication (JWT)
+- Single self-contained file (~31 MB) with bundled Java runtime — no Java installation needed.
+- First run extracts to `%LOCALAPPDATA%\DevBankATM\1.1.0` (few seconds), then opens the kiosk. Later runs are immediate.
+- If Windows SmartScreen appears: **More info → Run anyway** (exe is unsigned).
 
-* Implements **JWT-based authentication**
-* Ensures secure session handling and user validation
+**Or run from source / JAR (needs JDK 11+):**
 
+```powershell
+mvn clean package
+java -jar target\atm-management-system.jar
+```
 
-## ⚙️ How to Run
+### Step 3 — Login with demo account
 
-1. Download this repository
+| Field | Value |
+|---|---|
+| Card Number | `5040936000000001` |
+| PIN | `1234` |
+| Balance | Rs. 5,000 |
 
-2. Open Eclipse
+On first run the app automatically creates the **`bankmanagementsystem`** database, the `accounts` and `transactions` tables, and this demo account. You can also sign up a new account from the login screen.
 
-3. Add required images, classes and JAR files (mandatory) according to the folder structure
+### Step 4 — Stop MySQL when finished (optional)
 
-4. Install MySQL workbench from there: https://dev.mysql.com/downloads/installer/ 
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop-mysql.ps1
+```
 
-5. Setup it by watching this guiding video: https://youtu.be/yE6tIle64tU?si=vEbE1Eo7gY3BIwyP&t=594 and run it
+or double-click `scripts\stop-mysql.cmd`.
 
-6. Write the SQL commands from the `database file.txt` in MySQL workbench
+## 🖥️ Using the ATM Kiosk
 
-7. Run `Login.java`
+| Control | Action |
+|---|---|
+| On-screen keypad `0–9` | Types digits into the focused field |
+| `*` | Backspace / delete last digit |
+| `#` | Enter / confirm |
+| Red `CANCEL` / `Esc` | Cancel or go back |
+| Yellow `CLEAR` | Clear current field |
+| Green `ENTER` / `Enter` key | Confirm current step |
+| Side buttons (4 left + 4 right) / `F1–F8` | Screen-specific options shown on the buttons |
+| Mouse clicks | Click any on-screen menu/action button |
+| Mouse + keyboard | Text fields work normally (e.g., names/address on signup) |
+| Native title bar | Minimize, maximize/restore (full screen) and close buttons at the top-right |
+| Resize window | Drag any window edge/corner with the mouse; kiosk artwork and controls rescale (minimum 920 × 700) |
+| Window start | Opens maximized/full screen by default |
 
+> The kiosk scales to any window size (minimum 920 × 700, optimized for 1920 × 1080). Sounds are on by default; run with `java -DATM_SOUND=false -jar target\atm-management-system.jar` for silent mode.
 
-## ⭐ Contribute
+## 🗄️ Running with Your Own MySQL (Fresh Machine)
 
-Contributions are welcome!
-Fork the repo and submit a pull request 🚀
+If you are on another PC without the portable MySQL setup:
+
+1. Install MySQL Server 8.x (and optionally MySQL Workbench).
+2. Start MySQL on `localhost:3306`.
+3. Configure credentials in either way:
+   - Edit `src/main/resources/db.properties` (`db.user`, `db.password`, `db.url`), **or**
+   - Set environment variables before launching:
+     ```powershell
+     $env:ATM_DB_USER = "root"
+     $env:ATM_DB_PASSWORD = "your-password"
+     $env:ATM_DB_URL  = "jdbc:mysql://localhost:3306/bankmanagementsystem?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+     .\ATM.exe
+     ```
+4. Start the app — it creates the database, tables and demo account automatically. Manual schema is also in `src/main/resources/schema.sql`.
+
+For setting up the portable MySQL again (or SQL practice), see **[MYSQL_GUIDE.md](MYSQL_GUIDE.md)**.
+
+## 🧪 Run Tests
+
+```powershell
+mvn test
+```
+
+Expected: **37 tests, 0 failures** (start MySQL first):
+
+- **20 unit tests** — `AccountTest` (3), `BankTransactionTest` (8), `PasswordUtilTest` (3), `ValidationUtilTest` (6)
+- **17 integration tests** — `AtmServiceIntegrationTest` runs signup/login/deposit/withdraw/mini-statement/PIN-change/close-account flows against a temporary `bankmanagementsystem_test` database (created and dropped automatically; demo data is never touched). If MySQL is not running these are skipped with a clear message.
+
+See **[TEST_CASES.md](TEST_CASES.md)** for all automated test details and 85 manual UI/database/security test cases.
+
+## 🧠 OOP Concepts in the Code
+
+| Concept | Where to find it |
+|---|---|
+| **Encapsulation** | `model.Account`, `model.TransactionRecord` (private fields + getters/setters); `dao.AccountDao`/`TransactionDao` hide SQL; PIN stored only as BCrypt hash |
+| **Abstraction** | `ui.BaseScreen` abstract parent for all screens; `model.BankTransaction` abstract transaction contract; `service.AtmService` hides JDBC/hashing/transaction handling |
+| **Inheritance** | All screens extend `BaseScreen`; `DepositTransaction` & `WithdrawalTransaction` extend `BankTransaction`; `ReceiptPanel` extends `PaperPanel`; `KioskButton` extends `JButton` |
+| **Polymorphism** | `AtmService.performTransaction(Account, BankTransaction)` calls overridden `apply(balance)` and `getType()` for both deposit and withdrawal; screens override `onEnter`/`onCancel`/`onFunctionKey` hooks |
+
+## 🔁 CRUD Mapping
+
+| CRUD | ATM Feature | Code |
+|---|---|---|
+| **Create** | Signup creates account | `AccountDao.insert(...)` |
+| **Create** | Deposit/Withdraw history | `TransactionDao.insert(...)` |
+| **Read** | Login, Balance, Mini Statement | `findByCardNumber`, `findPinHash`, `findBalance`, `findRecentByAccountId` |
+| **Update** | Deposit/Withdraw balance | `AccountDao.updateBalance(...)` |
+| **Update** | PIN Change | `AccountDao.updatePinHash(...)` |
+| **Delete** | Close Account (cascade transactions) | `AccountDao.delete(...)` |
+
+## 🔒 Security & Validation
+
+- All SQL uses `PreparedStatement` with `?` parameters (no SQL injection).
+- PINs hashed with BCrypt + random salt; never stored/displayed in plain text after creation.
+- Balance updates and transaction history inserts are atomic (`setAutoCommit(false)` + `SELECT … FOR UPDATE` + commit/rollback).
+- Money stored as `DECIMAL(12,2)`; positive amount validation; Rs. 10,000 withdrawal limit; insufficient balance check.
+- Friendly inline errors and startup dialog instead of stack traces.
+- Persistent **DEMO SIMULATION** watermark on the screen, header and receipts.
+
+## 🪟 Rebuilding the `.exe`
+
+The root `ATM.exe` is a single-file launcher embedding a jpackage app image. To rebuild it you need **JDK 17+** (for `jpackage`; the JAR itself builds/runs on JDK 11) and Windows' built-in `csc.exe`.
+
+```powershell
+# 1. Build app JAR
+mvn clean package
+
+# 2. Build app image (input folder contains only the fat JAR)
+New-Item -ItemType Directory -Force dist\input
+Copy-Item target\atm-management-system.jar dist\input\
+jpackage --type app-image --name ATM --app-version 1.1.0 --vendor "Dev Bank Demo" `
+  --input dist\input --main-jar atm-management-system.jar --main-class prog.Main `
+  --dest dist --icon packaging\atm.ico `
+  --add-modules java.sql,java.naming,java.desktop,java.logging,java.management `
+  --java-options "-Dfile.encoding=UTF-8"
+
+# 3. Zip the app image and embed it into the single-file launcher
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::CreateFromDirectory("dist\ATM", "dist\atm-app.zip")
+
+& "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" `
+  /nologo /target:winexe /optimize+ /win32icon:packaging\atm.ico `
+  /r:System.dll /r:System.IO.Compression.dll /r:System.Windows.Forms.dll `
+  /resource:dist\atm-app.zip,AtmApp.zip /out:ATM.exe packaging\AtmLauncher.cs
+```
+
+> `jpackage --type exe` can create a classic setup installer instead, but it requires **WiX Toolset 3.x** installed.
+
+## 📚 Documentation
+
+- **[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md)** — architecture, database design, class responsibilities, OOP/CRUD mapping, workflows, security, UI/animations, build/packaging, limitations & future scope.
+- **[TEST_CASES.md](TEST_CASES.md)** — automated unit test results, integration smoke checks, 85 manual test cases and requirement traceability matrix.
+- **[MYSQL_GUIDE.md](MYSQL_GUIDE.md)** — how to start/stop portable MySQL again, connect with GUI tools, restore ATM demo data, and practice SQL (with questions + solutions).
+
+## 🩺 Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `ATM Startup Error: Could not connect to MySQL...` | MySQL isn't running. Run `scripts\start-mysql.cmd`, verify with `Test-NetConnection 127.0.0.1 -Port 3306`, then open `ATM.exe` again. |
+| `Access denied for user 'root'` | Password is not `root`. Check/remove `ATM_DB_PASSWORD` / `ATM_DB_USER` env vars or edit `db.properties`. |
+| `ATM.exe` blocked by SmartScreen/policy | Choose **More info → Run anyway**, or run `java -jar target\atm-management-system.jar` instead. |
+| PowerShell script blocked | Use the `.cmd` wrappers in `scripts\`, or run with `-ExecutionPolicy Bypass`. |
+| Want a fresh demo account | In MySQL console (`scripts\mysql-cli.cmd`) run `DROP DATABASE bankmanagementsystem;` then restart the app — it recreates tables and demo data. |
+| MySQL won't start | Check `C:\Users\Admin\mysql-portable\logs\mysqld.err.log`; another MySQL may be using port 3306. |
 
 ## 📜 License
 
-This project is licensed under the MIT License
-
+This project is licensed under the MIT License.
