@@ -4,7 +4,7 @@
 |---|---|
 | Project | ATM Management System (Java Swing + MySQL) |
 | Version | 1.1.0 |
-| Test environment | Windows 11 x64, JDK 11, Maven 3.9.x, MySQL 8.0.46 (portable) |
+| Test environment | Windows 11 x64, Oracle JDK 11.0.26, Apache Maven 3.9.10, MySQL 8.0.46 (portable) |
 | Application under test | `ATM.exe` (single-file) or `target\atm-management-system.jar` |
 | Database | `bankmanagementsystem` on `127.0.0.1:3306` (`root` / `root`) |
 | Date prepared | 28 Dec 2026 |

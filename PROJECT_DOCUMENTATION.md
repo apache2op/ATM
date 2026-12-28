@@ -44,17 +44,20 @@ The project is designed for beginners learning **Java**, **JDBC**, **MySQL**, **
 
 ## 4. Technology Stack
 
-| Layer | Technology |
+| Layer | Technology (exact versions used) |
 |---|---|
-| Language | Java 11 (compiled with `--release 11`; runs on JDK 11+) |
+| Language | **Oracle JDK 11.0.26** (`java 11.0.26+7-LTS`, `javac 11.0.26`), compiled with `--release 11` |
 | GUI | Java Swing / AWT / Java2D custom painting |
-| Database | MySQL 8.0.46 (portable ZIP instance at `C:\Users\Admin\mysql-portable`) |
+| Database | **MySQL Community Server 8.0.46** (portable ZIP instance at `C:\Users\Admin\mysql-portable`) |
 | Connectivity | JDBC — `com.mysql:mysql-connector-j:8.0.33` |
 | Libraries | `com.toedter:jcalendar:1.4` (date picker), `org.mindrot:jbcrypt:0.4` (PIN hashing) |
-| Build | Apache Maven (compiler, surefire, shade plugins) |
-| Testing | JUnit 5 (`junit-jupiter:5.10.2`) |
-| Packaging | Maven Shade (fat JAR), JDK `jpackage` (app image), C# launcher with embedded ZIP (`ATM.exe`) |
-| Scripts | PowerShell + `.cmd` wrappers for portable MySQL |
+| Build | **Apache Maven 3.9.10** (compiler, surefire, shade plugins); dependencies auto-downloaded |
+| Testing | JUnit 5 (`junit-jupiter:5.10.2`) — 37 tests (20 unit + 17 integration) |
+| Packaging | Maven Shade (fat JAR), **Eclipse Temurin JDK 21.0.13.1+2** `jpackage` (app image + bundled runtime), **.NET Framework 4.8 `csc.exe` 14.8.10001.0** single-file launcher (`ATM.exe`) |
+| Scripts | PowerShell 5.1 + `.cmd` wrappers for portable MySQL (config template `scripts/my.ini.template`) |
+| Version control (optional) | Git for Windows 2.56.1 |
+
+> Fresh-machine installation steps for all tools are documented in `SETUP_GUIDE.md`.
 
 ## 5. System Architecture
 
@@ -365,14 +368,17 @@ erDiagram
 mvn clean package
 ```
 
-- Compiles `src/main/java` (Java 11) and tests `src/test/java`.
-- Produces runnable fat JAR `target\atm-management-system.jar` (includes MySQL driver, JCalendar, jBCrypt, icons and `db.properties`).
+- Tested with **Apache Maven 3.9.10** running on **Oracle JDK 11.0.26**.
+- Compiles `src/main/java` with `--release 11` and tests `src/test/java`.
+- Produces runnable fat JAR `target\atm-management-system.jar` (includes MySQL driver 8.0.33, JCalendar 1.4, jBCrypt 0.4, icons and `db.properties`).
 - Main-Class: `prog.Main`.
+- Full fresh-machine installation instructions: `SETUP_GUIDE.md`.
 
 ### Portable MySQL (local environment)
 
-- Location: `C:\Users\Admin\mysql-portable` (MySQL 8.0.46 ZIP distribution, no admin/service required).
-- Config: `my.ini` (port `3306`, bind `127.0.0.1`, data in `data\`, error log in `logs\mysqld.err.log`, `mysql_native_password` auth for compatibility).
+- Location: `C:\Users\Admin\mysql-portable` (exact version **MySQL Community Server 8.0.46** ZIP distribution `mysql-8.0.46-winx64.zip`, no admin/service required).
+- Config: `my.ini` (template in `scripts\my.ini.template`; port `3306`, bind `127.0.0.1`, data in `data\`, error log in `logs\mysqld.err.log`, `mysql_native_password` auth for compatibility).
+- Initialization (fresh PC): extract ZIP, copy `scripts\my.ini.template` to `my.ini`, run `mysqld --defaults-file=... --initialize-insecure --console`, start via script, then set `root`/`root` credentials (commands in `SETUP_GUIDE.md` section 4).
 - Scripts in `scripts\`: `start-mysql.*`, `stop-mysql.*`, `mysql-cli.*`.
 - Credentials: `root` / `root`. Database `bankmanagementsystem` and tables are auto-created on app start.
 
@@ -380,17 +386,18 @@ mvn clean package
 
 The root-level `ATM.exe` is a C# WinForms launcher (`packaging\AtmLauncher.cs`) that embeds a ZIP of the jpackage app image (app JAR + bundled Java runtime) as resource `AtmApp.zip`:
 
-1. `jpackage --type app-image` creates `ATM.exe` + `app\` + `runtime\`.
+1. **Eclipse Temurin JDK 21.0.13.1+2** (`jpackage 21.0.13.1`; JDK 11 lacks `jpackage`) creates the app image (`ATM.exe` + `app\` + `runtime\`) with modules `java.sql,java.naming,java.desktop,java.logging,java.management`.
 2. That image is zipped using .NET `ZipFile.CreateFromDirectory`.
-3. `csc.exe /target:winexe /win32icon:packaging\atm.ico /resource:atm-app.zip,AtmApp.zip /out:ATM.exe packaging\AtmLauncher.cs` builds the single file.
+3. **.NET Framework 4.8 `csc.exe` 14.8.10001.0** runs `/target:winexe /win32icon:packaging\atm.ico /resource:atm-app.zip,AtmApp.zip /out:ATM.exe packaging\AtmLauncher.cs` to build the single file.
 
 On first run the launcher extracts to `%LOCALAPPDATA%\DevBankATM\1.1.0` (with `.ready` marker) and starts the bundled `ATM.exe`. Later runs detect the marker and start immediately. The exe is unsigned and carries the `packaging\atm.ico` icon.
 
 ### Runtime requirements
 
-- Windows 10/11 x64 for `ATM.exe` (bundled Java runtime included) or any OS with JDK 11+ and Maven for JAR.
-- MySQL running on `127.0.0.1:3306` with matching credentials.
-- Display resolution at least 1160 × 900 (recommended 1920 × 1080) for the kiosk window.
+- Windows 10/11 x64 for `ATM.exe` (bundled Java 21 runtime included) OR **Oracle JDK 11.0.26 + Maven 3.9.10** to build/run the JAR from source.
+- MySQL 8.0.46 running on `127.0.0.1:3306` with user `root` / password `root` (or override via `ATM_DB_URL` / `ATM_DB_USER` / `ATM_DB_PASSWORD` or `src/main/resources/db.properties`).
+- Display: works from window 920 × 700; opens maximized by default; optimized for 1920 × 1080.
+- Exact fresh setup steps: `SETUP_GUIDE.md`.
 
 ## 13. Testing
 
@@ -441,7 +448,8 @@ On first run the launcher extracts to `%LOCALAPPDATA%\DevBankATM\1.1.0` (with `.
 | Document | Purpose |
 |---|---|
 | `README.md` | Quick start, local setup, build/run, features, documentation links |
-| `MYSQL_GUIDE.md` | Portable MySQL start/stop, SQL console, practice questions, reset/backup |
+| `SETUP_GUIDE.md` | Fresh-machine installation guide (exact versions: JDK 11.0.26, Maven 3.9.10, MySQL 8.0.46, JDK 21 jpackage, csc), build/run steps, troubleshooting |
+| `MYSQL_GUIDE.md` | Portable MySQL install/start/stop, SQL console, practice questions, reset/backup |
 | `TEST_CASES.md` | Automated + manual test cases, traceability matrix, defect template |
 | `PROJECT_DOCUMENTATION.md` | This detailed design/architecture document |
 | `src/main/resources/schema.sql` | Reference MySQL schema |
@@ -455,9 +463,9 @@ On first run the launcher extracts to `%LOCALAPPDATA%\DevBankATM\1.1.0` (with `.
 | "ATM Startup Error: Could not connect to MySQL..." | MySQL not running / wrong credentials | Run `scripts\start-mysql.cmd`; verify `Test-NetConnection 127.0.0.1 -Port 3306`; check `ATM_DB_*` env vars or `db.properties` |
 | "Access denied for user 'root'" | Password mismatch | Use password `root` or update `db.properties` / env vars |
 | Port 3306 already in use | Another MySQL instance running | Stop the other MySQL service or change port in `my.ini` + `ATM_DB_URL` |
-| `ATM.exe` blocked | Unsigned exe / app control policy | Allow in Windows (More info → Run anyway) or run `java -jar target\atm-management-system.jar` with JDK 11+ |
-| `mvn` not found | Maven not on PATH | Install Maven or open project in IDE with bundled Maven |
-| `jpackage` not found | Running on JDK 11 | Install JDK 17+ for packaging only (JAR works on JDK 11) |
+| `ATM.exe` blocked | Unsigned exe / app control policy | Allow in Windows (More info → Run anyway) or run `java -jar target\atm-management-system.jar` with Oracle JDK 11.0.26 |
+| `mvn` not found | Maven not on PATH | Install Apache Maven 3.9.10 and add its `bin` to PATH (see `SETUP_GUIDE.md`) |
+| `jpackage` not found | Running on JDK 11 | Install Eclipse Temurin JDK 21.0.13.1+2 for packaging only (JAR works on JDK 11.0.26); see `SETUP_GUIDE.md` |
 | Portable MySQL won't start | Check log | `C:\Users\Admin\mysql-portable\logs\mysqld.err.log`; re-run start script |
 | Forgot/damaged demo data | Experimented in ATM DB | `DROP DATABASE bankmanagementsystem;` and restart app to recreate demo data |
 

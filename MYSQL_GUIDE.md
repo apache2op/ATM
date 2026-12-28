@@ -33,6 +33,31 @@ C:\Users\Admin\mysql-portable\
 
 > After restarting your PC, MySQL will not be running automatically. Start it with the script below before running the ATM or practising SQL.
 
+## 🆕 Fresh PC? Install portable MySQL 8.0.46 from scratch
+
+If `C:\Users\Admin\mysql-portable` does not exist yet (new computer), see **[SETUP_GUIDE.md](SETUP_GUIDE.md) section 4** for full copy-paste steps. Quick version from the project folder:
+
+```powershell
+$mysqlHome = "C:\Users\Admin\mysql-portable"
+New-Item -ItemType Directory -Force -Path $mysqlHome | Out-Null
+curl.exe -L --fail -o "$env:TEMP\mysql-8.0.46-winx64.zip" "https://cdn.mysql.com/Downloads/MySQL-8.0/mysql-8.0.46-winx64.zip"
+Expand-Archive "$env:TEMP\mysql-8.0.46-winx64.zip" -DestinationPath $mysqlHome -Force
+Rename-Item "$mysqlHome\mysql-8.0.46-winx64" "mysql"
+New-Item -ItemType Directory -Force -Path "$mysqlHome\data","$mysqlHome\logs" | Out-Null
+Copy-Item ".\scripts\my.ini.template" "$mysqlHome\my.ini"
+
+# Initialize once (empty root password for localhost)
+& "$mysqlHome\mysql\bin\mysqld.exe" --defaults-file="$mysqlHome\my.ini" --initialize-insecure --console
+
+# Start using project helper script
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-mysql.ps1
+
+# Set root password = root (run once)
+& "$mysqlHome\mysql\bin\mysql.exe" --protocol=TCP -h 127.0.0.1 -P 3306 -u root --skip-password -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'root'; CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY 'root'; GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION; FLUSH PRIVILEGES;"
+```
+
+> The helper scripts assume the folder `C:\Users\Admin\mysql-portable`. If you use a different path, update paths in `my.ini` (from `scripts\my.ini.template`) and `$MySqlHome` in `scripts\start-mysql.ps1`, `stop-mysql.ps1`, `mysql-cli.ps1`.
+
 ## ▶️ Start MySQL
 
 From the project folder (`D:\git\ATM`):

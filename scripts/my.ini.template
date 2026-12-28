@@ -1,0 +1,17 @@
+[mysqld]
+basedir=C:/Users/Admin/mysql-portable/mysql
+datadir=C:/Users/Admin/mysql-portable/data
+port=3306
+bind-address=127.0.0.1
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+default_authentication_plugin=mysql_native_password
+disable_log_bin
+max_connections=50
+log-error=C:/Users/Admin/mysql-portable/logs/mysqld.err.log
+pid-file=C:/Users/Admin/mysql-portable/logs/mysqld.pid
+
+[client]
+host=127.0.0.1
+port=3306
+default-character-set=utf8mb4

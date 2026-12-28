@@ -36,16 +36,16 @@ The application simulates an ATM kiosk inside a single fixed-size window:
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
+| Layer | Technology (exact versions used) |
 |---|---|
-| Language | Java 11+ |
+| Language | **Java 11 — Oracle JDK 11.0.26** (`java 11.0.26+7-LTS`, `javac 11.0.26`), compiled with `--release 11` |
 | GUI | Java Swing / Java2D custom painting |
-| Database | MySQL 8.0.46 (portable instance included locally) |
-| Connectivity | JDBC — `mysql-connector-j:8.0.33` |
-| Libraries | `jcalendar:1.4` (date picker), `jbcrypt:0.4` (PIN hashing) |
-| Build | Maven (compiler, surefire, shade) |
-| Tests | JUnit 5 (37 automated tests: 20 unit + 17 MySQL integration) |
-| Packaging | Fat JAR + single-file `ATM.exe` (jpackage + C# launcher) |
+| Database | **MySQL Community Server 8.0.46** (portable ZIP, `127.0.0.1:3306`, `root`/`root`) |
+| Connectivity | JDBC — `com.mysql:mysql-connector-j:8.0.33` (auto-downloaded by Maven) |
+| Libraries | `com.toedter:jcalendar:1.4` (date picker), `org.mindrot:jbcrypt:0.4` (PIN hashing) |
+| Build | **Apache Maven 3.9.10** (compiler, surefire, shade plugins) |
+| Tests | JUnit Jupiter 5.10.2 — **37 automated tests** (20 unit + 17 MySQL integration) |
+| Packaging | Fat JAR + single-file `ATM.exe` — built with **Eclipse Temurin JDK 21.0.13.1+2** (`jpackage 21.0.13.1`) and **.NET Framework 4.8 `csc.exe` 14.8.10001.0** |
 
 ## 📁 Project Structure
 
@@ -53,6 +53,7 @@ The application simulates an ATM kiosk inside a single fixed-size window:
 ATM/
 ├── ATM.exe                              # Single-file Windows exe (app + bundled Java runtime)
 ├── README.md                            # This file
+├── SETUP_GUIDE.md                       # Fresh-machine install guide (exact versions & steps)
 ├── MYSQL_GUIDE.md                       # Portable MySQL + SQL practice guide
 ├── PROJECT_DOCUMENTATION.md             # Detailed architecture/design documentation
 ├── TEST_CASES.md                        # Automated + manual test cases (85 manual cases)
@@ -63,7 +64,8 @@ ATM/
 ├── scripts/
 │   ├── start-mysql.cmd / .ps1           # Start portable MySQL
 │   ├── stop-mysql.cmd / .ps1            # Stop portable MySQL
-│   └── mysql-cli.cmd / .ps1             # Open SQL practice console
+│   ├── mysql-cli.cmd / .ps1             # Open SQL practice console
+│   └── my.ini.template                  # Portable MySQL config template for fresh installs
 ├── docs/
 │   └── screenshots/                     # Login + menu screenshots
 ├── src/
@@ -81,6 +83,89 @@ ATM/
 │   └── test/java/prog/                  # JUnit tests
 └── LICENSE
 ```
+
+## 🧰 Fresh Machine Setup — Exact Tools & Versions
+
+If you are setting up on a new Windows PC, install these exact tested versions. Full copy-paste instructions and troubleshooting are in **[SETUP_GUIDE.md](SETUP_GUIDE.md)**.
+
+| Tool | Exact version | Needed for |
+|---|---|---|
+| **Oracle JDK 11** | `11.0.26` (`java 11.0.26+7-LTS`, `javac 11.0.26`) | Building and running from source/JAR (`mvn test`, `java -jar`) |
+| **Apache Maven** | `3.9.10` | Build and test (`mvn clean package`) |
+| **MySQL Server (portable ZIP)** | `8.0.46` (`mysql-8.0.46-winx64.zip`) | Database on `127.0.0.1:3306`, user `root`, password `root` |
+| Maven dependencies | `mysql-connector-j 8.0.33`, `jcalendar 1.4`, `jbcrypt 0.4`, `junit-jupiter 5.10.2` | Auto-downloaded by Maven |
+| PowerShell | Windows PowerShell 5.1 (built in) | MySQL helper scripts |
+| Git (optional) | Git for Windows `2.56.1` | Clone / push (ZIP download also works) |
+| Temurin JDK 21 (optional) | `21.0.13.1+2` (`jpackage 21.0.13.1`) | Only to rebuild `ATM.exe` |
+| .NET Framework `csc.exe` (optional) | `14.8.10001.0` (built into Windows 11) | Only to compile the single-file launcher |
+
+> **To just run the app:** `ATM.exe` already includes a bundled Java 21 runtime. On a fresh PC you only need **portable MySQL 8.0.46** running — no Java or Maven required unless you want to build from source.
+
+### Install steps at a glance
+
+**0) Get the project** (all commands below assume you are in the project folder):
+
+```powershell
+git clone https://github.com/apache2op/ATM.git D:\git\ATM
+cd D:\git\ATM
+```
+
+*(Or download the ZIP from GitHub and extract it; Git 2.56.1 optional.)*
+
+**1) Java 11 (Oracle JDK 11.0.26)** — install `jdk-11.0.26_windows-x64_bin.exe` from the [Oracle JDK 11 archive](https://www.oracle.com/java/technologies/javase/jdk11-archive-downloads.html) (default path `C:\Program Files\Java\jdk-11`), then:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-11"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+[Environment]::SetEnvironmentVariable("JAVA_HOME", $env:JAVA_HOME, "User")
+java -version    # should show 11.0.26
+javac -version   # should show javac 11.0.26
+```
+
+**2) Apache Maven 3.9.10** — download `apache-maven-3.9.10-bin.zip` from the [Apache archive](https://archive.apache.org/dist/maven/maven-3/3.9.10/binaries/apache-maven-3.9.10-bin.zip), extract to `C:\tools\apache-maven-3.9.10`, then:
+
+```powershell
+$env:MAVEN_HOME = "C:\tools\apache-maven-3.9.10"
+$env:Path = "$env:MAVEN_HOME\bin;$env:Path"
+[Environment]::SetEnvironmentVariable("MAVEN_HOME", $env:MAVEN_HOME, "User")
+mvn -v           # Apache Maven 3.9.10, Java version: 11.0.26
+```
+
+**3) Portable MySQL 8.0.46** (from project folder `D:\git\ATM`):
+
+```powershell
+$mysqlHome = "C:\Users\Admin\mysql-portable"
+New-Item -ItemType Directory -Force -Path $mysqlHome | Out-Null
+curl.exe -L --fail -o "$env:TEMP\mysql-8.0.46-winx64.zip" "https://cdn.mysql.com/Downloads/MySQL-8.0/mysql-8.0.46-winx64.zip"
+Expand-Archive "$env:TEMP\mysql-8.0.46-winx64.zip" -DestinationPath $mysqlHome -Force
+Rename-Item "$mysqlHome\mysql-8.0.46-winx64" "mysql"
+New-Item -ItemType Directory -Force -Path "$mysqlHome\data","$mysqlHome\logs" | Out-Null
+Copy-Item ".\scripts\my.ini.template" "$mysqlHome\my.ini"
+
+# Initialize once (creates root@localhost with empty password)
+& "$mysqlHome\mysql\bin\mysqld.exe" --defaults-file="$mysqlHome\my.ini" --initialize-insecure --console
+
+# Start server using the project script
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-mysql.ps1
+
+# Set root password to "root" for the app (once)
+& "$mysqlHome\mysql\bin\mysql.exe" --protocol=TCP -h 127.0.0.1 -P 3306 -u root --skip-password -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'root'; CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED WITH mysql_native_password BY 'root'; GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION; FLUSH PRIVILEGES;"
+
+# Verify
+& "$mysqlHome\mysql\bin\mysql.exe" --protocol=TCP -h 127.0.0.1 -P 3306 -u root -proot -e "SELECT VERSION();"   # 8.0.46
+```
+
+> Using a different folder/username than `C:\Users\Admin\mysql-portable`? Edit the paths in `my.ini` and `$MySqlHome` at the top of `scripts\start-mysql.ps1`, `stop-mysql.ps1`, `mysql-cli.ps1`.
+
+**4) Build and run** (from project folder, with MySQL running):
+
+```powershell
+mvn clean package                             # 37 tests pass, creates target\atm-management-system.jar
+java -jar target\atm-management-system.jar    # run via JDK 11
+# OR double-click ATM.exe (bundled runtime, no Java needed)
+```
+
+Full detailed steps, optional EXE rebuild with Temurin JDK 21 + `csc.exe`, checklist and troubleshooting: **[SETUP_GUIDE.md](SETUP_GUIDE.md)**.
 
 ## 🚀 Run Locally — Quick Start (Windows, this machine)
 
@@ -110,7 +195,7 @@ MySQL is running.
 - First run extracts to `%LOCALAPPDATA%\DevBankATM\1.1.0` (few seconds), then opens the kiosk. Later runs are immediate.
 - If Windows SmartScreen appears: **More info → Run anyway** (exe is unsigned).
 
-**Or run from source / JAR (needs JDK 11+):**
+**Or run from source / JAR (needs Oracle JDK 11.0.26 + Maven 3.9.10 — see [SETUP_GUIDE.md](SETUP_GUIDE.md)):**
 
 ```powershell
 mvn clean package
@@ -217,7 +302,7 @@ See **[TEST_CASES.md](TEST_CASES.md)** for all automated test details and 85 man
 
 ## 🪟 Rebuilding the `.exe`
 
-The root `ATM.exe` is a single-file launcher embedding a jpackage app image. To rebuild it you need **JDK 17+** (for `jpackage`; the JAR itself builds/runs on JDK 11) and Windows' built-in `csc.exe`.
+The root `ATM.exe` is a single-file launcher embedding a jpackage app image. To rebuild it you need **JDK 21 for `jpackage`** (tested: **Eclipse Temurin JDK 21.0.13.1+2**; the JAR itself builds/runs on Oracle JDK 11.0.26) and Windows' built-in `.NET Framework 4.8 csc.exe` (tested 14.8.10001.0). Full fresh-install steps: **[SETUP_GUIDE.md](SETUP_GUIDE.md)** section 6.
 
 ```powershell
 # 1. Build app JAR
@@ -246,6 +331,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 ## 📚 Documentation
 
+- **[SETUP_GUIDE.md](SETUP_GUIDE.md)** — fresh-machine installation guide with exact tool versions (JDK 11.0.26, Maven 3.9.10, MySQL 8.0.46, optional Temurin JDK 21 + `csc.exe`), step-by-step commands, verification checklist and troubleshooting.
 - **[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md)** — architecture, database design, class responsibilities, OOP/CRUD mapping, workflows, security, UI/animations, build/packaging, limitations & future scope.
 - **[TEST_CASES.md](TEST_CASES.md)** — automated unit test results, integration smoke checks, 85 manual test cases and requirement traceability matrix.
 - **[MYSQL_GUIDE.md](MYSQL_GUIDE.md)** — how to start/stop portable MySQL again, connect with GUI tools, restore ATM demo data, and practice SQL (with questions + solutions).
